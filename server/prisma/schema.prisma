@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum Service {
+  WEBSITE
+  UI_UX
+  SOFTWARE
+  AI
+}
+
+enum EnquirySource {
+  WEBSITE_FORM
+  REFERRAL
+  PHONE
+  EMAIL
+  SOCIAL_MEDIA
+  WALK_IN
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  PROPOSAL_SENT
+  CONFIRMED
+  LOST
+}
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  UNDER_REVIEW
+  COMPLETED
+  ON_HOLD
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum DocumentCategory {
+  BRIEF
+  CONTRACT
+  DESIGN
+  REFERENCE
+  DELIVERABLE
+}
+
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role       @default(MEMBER)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  followUps    FollowUp[]
+  tasks        Task[]
+  documents    Document[]
+  activities   Activity[]
+}
+
+model Client {
+  id                  String     @id @default(uuid())
+  companyName         String
+  contactName         String
+  email               String?
+  phone               String?
+  website             String?
+  serviceRequirements String?
+  services            Service[]
+  isArchived          Boolean    @default(false)
+  archivedAt          DateTime?
+  isSample            Boolean    @default(false)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  enquiries           Enquiry[]
+  projects            Project[]
+  followUps           FollowUp[]
+  activities          Activity[]
+
+  @@index([isArchived, companyName])
+}
+
+model Enquiry {
+  id          String        @id @default(uuid())
+  companyName String
+  contactName String
+  email       String?
+  phone       String?
+  service     Service
+  source      EnquirySource
+  status      EnquiryStatus @default(NEW)
+  details     String?
+  receivedOn  DateTime      @db.Date
+  isSample    Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  // Set when the enquiry is linked to, or converted into, a client
+  clientId    String?
+  client      Client?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  project     Project?
+  followUps   FollowUp[]
+
+  @@index([status, receivedOn])
+  @@index([clientId])
+}
+
+model FollowUp {
+  id          String    @id @default(uuid())
+  dueOn       DateTime  @db.Date
+  notes       String
+  nextAction  String?
+  isDone      Boolean   @default(false)
+  doneAt      DateTime?
+  createdAt   DateTime  @default(now())
+  enquiryId   String?
+  enquiry     Enquiry?  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  clientId    String?
+  client      Client?   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdById String?
+  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([isDone, dueOn])
+}
+
+model Project {
+  id          String        @id @default(uuid())
+  title       String
+  scope       String?
+  description String?
+  service     Service
+  status      ProjectStatus @default(PLANNING)
+  priority    Priority      @default(MEDIUM)
+  startDate   DateTime      @db.Date
+  deadline    DateTime      @db.Date
+  completedAt DateTime?
+  isSample    Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  clientId    String
+  client      Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  enquiryId   String?       @unique
+  enquiry     Enquiry?      @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  tasks       Task[]
+  documents   Document[]
+  activities  Activity[]
+
+  @@index([status, deadline])
+  @@index([clientId])
+}
+
+model Task {
+  id          String    @id @default(uuid())
+  title       String
+  isMilestone Boolean   @default(false)
+  dueOn       DateTime? @db.Date
+  isDone      Boolean   @default(false)
+  doneAt      DateTime?
+  createdAt   DateTime  @default(now())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assigneeId  String?
+  assignee    User?     @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+}
+
+// File contents live in PostgreSQL so uploads survive restarts on hosts with temporary disks.
+model Document {
+  id           String           @id @default(uuid())
+  name         String
+  mimeType     String
+  size         Int
+  category     DocumentCategory
+  data         Bytes
+  createdAt    DateTime         @default(now())
+  projectId    String
+  project      Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uploadedById String?
+  uploadedBy   User?            @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+}
+
+model Activity {
+  id        String   @id @default(uuid())
+  summary   String
+  createdAt DateTime @default(now())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+}

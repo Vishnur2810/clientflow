@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+/* ClientFlow theme. Layout and shapes follow the Corbel dashboard on 21st.dev (MIT), in pink:
+   strong pink for the feature cards, navigation and actions, and tints of it for everything else. */
+:root {
+  --background: oklch(0.982 0.009 358);
+  --foreground: oklch(0.24 0.03 355);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.565 0.225 0.5);
+  --primary-foreground: oklch(0.99 0.004 0.5);
+  --secondary: oklch(0.96 0.016 358);
+  --secondary-foreground: oklch(0.32 0.04 355);
+  --muted: oklch(0.96 0.016 358);
+  --muted-foreground: oklch(0.505 0.035 355);
+  --accent: oklch(0.945 0.034 356);
+  --accent-foreground: oklch(0.42 0.17 0.5);
+  --destructive: oklch(0.53 0.2 27);
+  --destructive-foreground: oklch(0.99 0.003 25);
+  --border: oklch(0.9 0.022 357);
+  --input: oklch(0.87 0.026 357);
+  --ring: oklch(0.565 0.225 0.5 / 0.45);
+  --radius: 0.75rem;
+
+  /* Feature surfaces: the dock, the lead figure and the gauge. */
+  --feature: oklch(0.52 0.208 0.5);
+  --feature-foreground: oklch(0.99 0.006 357);
+  --tint-1: oklch(0.945 0.036 356);
+  --tint-2: oklch(0.885 0.08 355);
+  --tint-3: oklch(0.76 0.15 356);
+
+  --label-high-ink: oklch(0.47 0.18 27);
+  --label-low-ink: oklch(0.42 0.11 158);
+  --label-info-ink: oklch(0.45 0.15 252);
+  --label-grape-ink: oklch(0.44 0.17 302);
+
+  /* Cards sit flat and are told apart by tint and a hairline. Only layers that float cast a shadow. */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-card: none;
+  --shadow-float: 0 0 0 1px oklch(0.3 0.06 0 / 0.05), 0 4px 8px -2px oklch(0.3 0.08 0 / 0.07), 0 12px 24px -8px oklch(0.3 0.08 0 / 0.12);
+  --shadow-lg: var(--shadow-float);
+  --shadow-card-hover: var(--shadow-float);
+  --shadow-overlay: var(--shadow-float);
+  --layout-density: comfortable;
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Geist Variable", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-feature: var(--feature);
+  --color-feature-foreground: var(--feature-foreground);
+  --color-tint-1: var(--tint-1);
+  --color-tint-2: var(--tint-2);
+  --color-tint-3: var(--tint-3);
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: calc(var(--radius) - 0.125rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.5rem);
+}
+
+@theme {
+  --transition-duration-fast: 150ms;
+  --transition-duration-base: 200ms;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background font-sans text-foreground antialiased; background-image: linear-gradient(115deg, oklch(0.955 0.03 356), transparent 35%, transparent 75%, oklch(0.965 0.022 356)); background-attachment: fixed; }
+  h1, h2, h3 { font-family: var(--font-heading); letter-spacing: -0.02em; text-wrap: balance; }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+  ::selection { background: var(--primary); color: var(--primary-foreground); }
+  textarea { field-sizing: content; max-height: 14lh; }
+  input[type="search"]::-webkit-search-cancel-button { display: none; }
+  [aria-invalid="true"] { border-color: var(--destructive) !important; }
+  /* iOS zooms into fields with text under 16px. */
+  @media (max-width: 40rem) { input, textarea, [role="combobox"] { font-size: 1rem !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  }
+}
