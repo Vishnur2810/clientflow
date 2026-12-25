@@ -2,6 +2,8 @@
 
 ClientFlow tracks a small agency's work from the first enquiry to the finished project. It covers enquiries, follow-ups, clients, projects, tasks, files and reports. It was built for the BASIXERA TECH web development internship, assignment 01.
 
+**Live demo:** https://clientflow-1knc.onrender.com. The demo account is filled in, so select **Sign in**. The first visit can take about a minute while the free server wakes up.
+
 ![Dashboard](docs/dashboard.png)
 
 ## What it does
