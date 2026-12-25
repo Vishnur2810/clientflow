@@ -1,4 +1,4 @@
-# Render blueprint: one web service (API + built frontend) and one PostgreSQL database.
+# Render blueprint: one web service (API + built frontend). It uses an existing PostgreSQL database in the same workspace.
 services:
   - type: web
     name: clientflow
@@ -6,7 +6,7 @@ services:
     plan: free
     healthCheckPath: /api/health
     buildCommand: cd client && npm ci --include=dev && npm run build && cd ../server && npm ci --include=dev && npm run build
-    startCommand: cd server && npm run db:deploy && npm run db:seed && npm start
+    startCommand: cd server && sh start-demo.sh
     envVars:
       - key: NODE_ENV
         value: production
@@ -23,10 +23,5 @@ services:
         value: clientflow-demo
       - key: DATABASE_URL
         fromDatabase:
-          name: clientflow-db
+          name: leadscope-demo-db
           property: connectionString
-databases:
-  - name: clientflow-db
-    plan: free
-    databaseName: clientflow
-    user: clientflow

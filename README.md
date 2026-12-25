@@ -87,7 +87,7 @@ erDiagram
 1. Push this folder to a GitHub repository.
 2. In Render choose **New**, then **Blueprint**, and select the repository. Render reads [render.yaml](render.yaml), which also turns on the demo sign-in.
 
-One service runs the API and sends the built frontend. Migrations run each time it starts. Uploaded files are stored in the database, so they survive a restart. Render's free database expires after a limited time and the free service sleeps when idle.
+One service runs the API and sends the built frontend. Migrations run each time it starts. The demo shares an existing Render database, `leadscope-demo-db`, and keeps its tables in a separate `clientflow` schema. To use another database, change its name in `render.yaml`. Uploaded files are stored in the database, so they survive a restart. Render's free database expires after a limited time and the free service sleeps when idle.
 
 ## Design credit
 
